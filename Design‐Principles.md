@@ -1,5 +1,3 @@
-# Design Principles
-
 These are the core design philosophies that informed the way the FSR2 for Unity codebase was written.
 
 - Stay as close to the original FSR2 codebase as possible, focus on maintainability
