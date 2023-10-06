@@ -1,0 +1,1 @@
+The core tech in FSR2 for Unity (both the HLSL compute shaders and the C# classes inside the Core directory) was written to be render pipeline-agnostic. It doesn't know anything about BiRP, URP or HDRP, nor does it know anything about specific post-processing pipelines. 
