@@ -26,7 +26,8 @@ This is a collection of issues I ran into with Unity while implementing FSR2 and
 - Unity will draw a full-screen quad ahead of image effects, regardless of whether you've enabled any kind of drawing
 	- Can we do resolution scaling in a different way? That doesn't depend on a double camera setup?
 	- Dynamic resolution using ScalableBufferManager would be nice, but AFAIK there's no way to hook into the upscaling part.
-		- Also ScalableBufferManager has the annoying issue where UI gets scaled as well
+		- ScalableBufferManager does not work on DirectX 11, which makes this a no-go
+		- Also ScalableBufferManager has (had?) the annoying issue where UI gets scaled as well
 	- Manipulating the Camera Rect seems interesting: https://www.reddit.com/r/Unity3D/comments/ynpfqk/dynamic_resolution_implementation_in_builtin_rp/
 	- **Solution**: using a single-camera setup with Viewport Rect manipulation is a *much* better way of doing upscaling
 - DXC shader compiler support
