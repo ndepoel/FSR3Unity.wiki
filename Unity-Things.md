@@ -1,0 +1,49 @@
+This is a collection of issues I ran into with Unity while implementing FSR2 and their solutions. Some of these seem rather silly in hindsight, but they give a good impression of the problems that needed to be solved to make this work.
+
+- Input color/depth/motion vectors
+	- A single camera can render all of these things to a single target render texture
+	- However these buffers cannot be addresses separately
+	- It is possible to reference them indirectly using BuiltinRenderTextureType.CameraTarget/ResolvedDepth/MotionVectors
+	- However this is useless if you want to use buffers from a different camera than the currently rendering one (as you would when upscaling)
+	- The only alternative is to use _CameraDepthTexture and _CameraMotionVectorsTexture inside a shader and blit them out to separate render textures
+	- **Better solution**: use CommandBuffers to bind BuiltinRenderTextureType.MotionVectors during BeforeImageEffects camera event
+- Temporary UAV render textures
+	- RenderTexture.GetTemporary can't create readWriteEnabled RT's, so you can't create UAVs that way
+	- CommandBuffer.GetTemporaryRT *can* create readWriteEnabled RT's, but can only bind them to a single global texture ID
+	- This makes it impossible to create UAVs that are used as outputs from one shader, but used as input SRVs under another variable name in another shader
+	- Solution: use defines to monkey patch the shaders so that the SRV names match the UAV names. Dumb, but it works.
+	- **Better solution**: UAVs can be bounds to SRVs by using RenderTargetIdentifiers with nameIDs.
+- R16_SNorm texture support
+	- Unity refuses to create Texture2D instances with this format, even though the hardware should support it just fine
+	- The FSR2 example project can use this format, so why not Unity?
+	- Could be that it only works for SRV-style compute resources, but that makes uploading pre-calculated values difficult
+	- **Solution**: use R32_SFloat instead and ensure the uploaded data is normalized ahead of time
+- Unity turning half-precision floats into full-precision
+	- https://docs.unity3d.com/Manual/SL-DataTypesAndPrecision.html
+	- https://forum.unity.com/threads/could-it-be-worthwhile-for-unity-to-support-half-precision-fp16-variables.840106/
+	- This sabotages FSR2's usage of FP16 specifically to take advantage of RDNA's double rate 16-bit math
+	- The DXC shader compiler can be used to allow 16-bit floats, but this comes with its own set of problems (see below)
+- Unity will draw a full-screen quad ahead of image effects, regardless of whether you've enabled any kind of drawing
+	- Can we do resolution scaling in a different way? That doesn't depend on a double camera setup?
+	- Dynamic resolution using ScalableBufferManager would be nice, but AFAIK there's no way to hook into the upscaling part.
+		- Also ScalableBufferManager has the annoying issue where UI gets scaled as well
+	- Manipulating the Camera Rect seems interesting: https://www.reddit.com/r/Unity3D/comments/ynpfqk/dynamic_resolution_implementation_in_builtin_rp/
+	- **Solution**: using a single-camera setup with Viewport Rect manipulation is a *much* better way of doing upscaling
+- DXC shader compiler support
+	- https://forum.unity.com/threads/unity-is-adding-a-new-dxc-hlsl-compiler-backend-option.1086272/
+	- https://docs.google.com/document/d/1yHARKE5NwOGmWKZY2z3EPwSz5V_ZxTDT8RnRl521iyE/
+	- Enabling the DXC compiler and using it for all of FSR2's features would require:
+		- Shader model 6.0
+		- Vulkan 1.1
+		- Metal 2.0
+	- Not sure if we can force a certain Vulkan or Metal version number...
+	- Using DXC for DX11 breaks entirely. This is a huge problem since DX11 and DX12 share the same shader bytecode in Unity.
+		- This means that enabling DXC to make use of advanced DX12 features will break DX11 support. *sigh*
+	- **Semi-solution**: add the DXC pragmas and defines, but disable DXC by default. This will allow users to easily re-enable its features if they don't need DX11.
+- Texture arrays in HDRP
+	- Unity uses Texture2DArray for its main camera render buffers on some platforms (DX11/12, PS4/5, Vulkan)
+	- This is only actually used for single-pass stereo rendering, but HDRP is built around texture arrays all the time
+	- This causes problems with texture sampling in FSR2, which expects 2D textures presented through RenderTargetIdentifiers
+	- https://forum.unity.com/threads/_cameradepthtexture-in-compute-shader.978639/
+	- https://github.com/Unity-Technologies/Graphics/blob/master/Packages/com.unity.render-pipelines.high-definition/Runtime/ShaderLibrary/TextureXR.hlsl
+	- **Solution**: allow FSR2's inputs and outputs to be defined as texture arrays, and use a shader keyword to switch between the two
