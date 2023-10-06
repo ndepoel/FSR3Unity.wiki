@@ -2,7 +2,7 @@ The core tech in FSR2 for Unity (both the HLSL compute shaders and the C# classe
 
 What makes this design so powerful is that it allows the same FSR2 tech to be reused for many different rendering pipelines and post-processing stacks in Unity. All that is required is to write an integration for each specific render pipeline, adapting the generic FSR2 interface for the renderer's specific needs.
 
-What follows is a short checklist of things that any integration needs to do:
+What follows is a checklist of things that an integration needs to do:
 
 - **Manage the FSR2 context.**\
   Integrations need to create an instance of the `Fsr2Context` class, initialize it with the correct parameters for the current rendering setup, and manage its life cycle. The static `Fsr2` class contains a `CreateContext` convenience method that makes setting up an FSR2 context easier. The `Fsr2Context` class already manages all of the resources required for FSR2, so calling `Destroy` on the context when FSR2 is no longer in use is enough to clean up all of the memory allocated by FSR2.
