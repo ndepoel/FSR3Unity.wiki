@@ -1,6 +1,6 @@
 The core tech in FSR2 for Unity (both the HLSL compute shaders and the C# classes inside the Core directory) was written to be render pipeline-agnostic. It doesn't know anything about BiRP, URP or HDRP, nor does it know anything about specific post-processing stacks. It communicates solely through CommandBuffers, Textures and RenderTargetIdentifiers, taking a set of render buffers as input and producing an upscaled render texture as output.
 
-What makes this design so powerful is that it allows the same FSR2 tech to be reused for many different rendering pipelines and post-processing stacks in Unity. All that is required is to write an integration for each specific render pipeline, adapting the generic FSR2 interface for the renderer's specific needs.
+What makes this design so powerful is that it allows the same FSR2 tech to be reused for many different rendering pipelines and post-processing stacks in Unity. All that is required is to write an integration for each specific render pipeline, adapting the generic FSR2 interface for the renderer's particular needs.
 
 What follows is a checklist of things that an integration needs to do:
 
