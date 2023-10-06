@@ -2,7 +2,7 @@ This is a collection of issues I ran into with Unity while implementing FSR2 and
 
 - Input color/depth/motion vectors
 	- A single camera can render all of these things to a single target render texture
-	- However these buffers cannot be addresses separately
+	- However these buffers cannot be addressed separately
 	- It is possible to reference them indirectly using BuiltinRenderTextureType.CameraTarget/ResolvedDepth/MotionVectors
 	- However this is useless if you want to use buffers from a different camera than the currently rendering one (as you would when upscaling)
 	- The only alternative is to use _CameraDepthTexture and _CameraMotionVectorsTexture inside a shader and blit them out to separate render textures
