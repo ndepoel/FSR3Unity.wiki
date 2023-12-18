@@ -15,3 +15,6 @@ However it was unavoidable that *some* modifications had to be made to the FSR2 
 	- This allows the use of texture arrays for color, depth and motion vectors inputs
 	- Required for HDRP integration on DX11, DX12 (except Xbox), PS4/5 and Vulkan
 	- This is a rather major modification and I'm not a fan of it, but supporting texture array in/outputs is simply required. Likely necessary for VR support as well.
+- Removed empty parentheses from `FFX_GROUP_MEMORY_BARRIER` macro definition in `ffx_core_hlsl.h`
+	- The shader compiler in Unity 2020.1 gets confused over these empty parentheses and breaks.
+	- There is nothing in the HLSL sources that depends on those parentheses being there, so this is a safe change.
