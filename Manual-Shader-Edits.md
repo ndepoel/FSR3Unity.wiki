@@ -32,3 +32,9 @@ However it was unavoidable that *some* modifications had to be made to the FSR2 
 	- Fixes compiler warnings about array l-values, which would force an unroll anyway.
 - Changed relative include path names for `ffx_core.h`, `ffx_fsr1.h` and `ffx_spd.h` in a few files.
 	- This is necessary for organizing the shader code such that both FSR2 and FSR3 can live side-by-side and share dependencies.
+- FSR3: Removed one mip level from SPD passes for OpenGL Core to stay within an 8 UAV limit on Nvidia GPUs
+	- Uses `SHADER_API_GLCORE` guards in various places
+- FSR2: Added clamp to >= 0 for luma calculation in auto-exposure
+	- Fixes artifacting issue with OpenGL Core on Nvidia GPUs
+- FSR2: Initialize auto-exposure value to 1, changed reset threshold value to 1e4f
+	- Fixes black screen flashing issue on history reset with OpenGL Core on Nvidia GPUs
