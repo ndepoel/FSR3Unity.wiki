@@ -19,3 +19,7 @@ These are the core design philosophies that informed the way the FSR2 for Unity 
 	- Temporary resources are created using Unity's temporary render textures
 	- "new" only allowed on value types (i.e. structs)
 	- No string concatenation, formatting or interpolation
+- Don't get too opinionated when porting code and making changes
+	- Any changes made to the original FSR codebase should be focused on compatibility and fixing bugs
+	- New features and additions from AMD are kept intact, even if I personally find them questionable
+	- Don't get too fancy with design: it should be easy for people to take the code and extract parts from it
