@@ -10,6 +10,7 @@ These are the core design philosophies that informed the way the FSR2 for Unity 
 	- No prior knowledge about any render pipelines, graphics APIs or platform specifics
 	- These details are left to the specific integrations (e.g. image effect for built-in render pipeline)
 - RAII-style resource management
+	- Every resource has a clear single owner who is responsible for both its creation and its destruction
 	- Any resource allocated in an init method needs to have a corresponding cleanup in a mirroring destroy method
 	- When not in use, FSR2 should not consume any resources or cause any performance overhead
 	- Ensure no memory is leaked, including when switching between FSR2 quality modes
